@@ -1,0 +1,9 @@
+# 빌드 산출물
+bin/
+obj/
+Release/
+.vs/
+*.user
+# 실행 중 생성 파일
+logs/
+HdEmulator.settings.json

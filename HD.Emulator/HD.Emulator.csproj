@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>HD.Emulator</RootNamespace>
+    <AssemblyName>HD.Emulator</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Interlock 서버 (Kestrel) -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="ReactiveProperty" Version="9.7.0" />
+    <!-- LGACS 저장소의 HSL 12.3.1 고정 DLL (PLC 에뮬레이터와 동일) -->
+    <Reference Include="HslCommunication">
+      <HintPath>..\..\LGACS\packages\HslCommunication\HslCommunication.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- LGACS Core (D:\LGACS) — MCS REST 서버/클라이언트, PLC McBinary 서버 -->
+    <ProjectReference Include="..\..\LGACS\LGACS.Core\LGACS.RestAPI.Core\LGACS.RestAPI.Core.csproj" />
+    <ProjectReference Include="..\..\LGACS\LGACS.Core\LGACS.Plc\LGACS.Plc.csproj" />
+    <ProjectReference Include="..\..\LGACS\LGACS.Core\LGACS.Common\LGACS.Common.csproj" />
+  </ItemGroup>
+
+</Project>

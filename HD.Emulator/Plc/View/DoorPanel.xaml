@@ -1,0 +1,195 @@
+<UserControl x:Class="HD.Emulator.Plc.View.DoorPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI" FontSize="13">
+    <UserControl.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#D0D0D0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style x:Key="Hdr" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style x:Key="Lbl" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,4,8,4" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="MinWidth" Value="150" />
+            <Setter Property="Margin" Value="0,4" />
+        </Style>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Border Style="{StaticResource Card}">
+        <StackPanel>
+            <!-- 헤더 -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <TextBlock Text="{Binding DoorName}" FontWeight="Bold" FontSize="15" VerticalAlignment="Center" />
+                    <TextBlock Text="  (" VerticalAlignment="Center" Foreground="#666" />
+                    <TextBlock Text="{Binding Endpoint.Value}" VerticalAlignment="Center" Foreground="#666" />
+                    <TextBlock Text=")" VerticalAlignment="Center" Foreground="#666" />
+                </StackPanel>
+            </Grid>
+
+            <Separator Margin="0,8" />
+
+            <!-- Read 신호 설정(에뮬 → 커넥터 보고) -->
+            <TextBlock Text="Read 신호 설정 (PLC → MCS)" Style="{StaticResource Hdr}" Margin="0,6,0,6" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- 미배선 설비(HD.ULSAN)에서는 숨긴다 — 조작해도 아무 일도 일어나지 않는다 -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="DoorMode" Style="{StaticResource Lbl}"
+                           Visibility="{Binding HasDoorMode, Converter={StaticResource BoolToVis}}" />
+                <ComboBox Grid.Row="0" Grid.Column="1"
+                          ItemsSource="{Binding ModeOptions}"
+                          SelectedItem="{Binding Mode.Value, Mode=TwoWay}"
+                          Visibility="{Binding HasDoorMode, Converter={StaticResource BoolToVis}}" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="DoorStatus" Style="{StaticResource Lbl}" />
+                <ComboBox Grid.Row="1" Grid.Column="1"
+                          ItemsSource="{Binding DoorStateOptions}"
+                          SelectedItem="{Binding DoorState.Value, Mode=TwoWay}" />
+            </Grid>
+
+            <!-- 자동문 동작 시뮬 -->
+            <TextBlock Text="자동문 동작 시뮬" Style="{StaticResource Hdr}" Margin="0,12,0,6" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <CheckBox Content="자동 동작 사용" IsChecked="{Binding AutoSimEnabled.Value, Mode=TwoWay}" VerticalAlignment="Center" />
+                <TextBlock Text="   요청을 받으면 구동→목표 상태 도달까지 스스로 수행" Foreground="#777" FontSize="11" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- 폭이 좁으면 잘리지 않고 줄바꿈되도록 WrapPanel 사용 -->
+            <WrapPanel Margin="0,0,0,6">
+                <TextBlock Text="열림(ms)" Style="{StaticResource Lbl}" />
+                <TextBox Width="60" VerticalContentAlignment="Center" Padding="3,2" Margin="0,4,12,4"
+                         Text="{Binding OpenDurationText.Value, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="닫힘(ms)" Style="{StaticResource Lbl}" />
+                <TextBox Width="60" VerticalContentAlignment="Center" Padding="3,2" Margin="0,4,12,4"
+                         Text="{Binding CloseDurationText.Value, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="반응지연(ms)" Style="{StaticResource Lbl}" />
+                <TextBox Width="60" VerticalContentAlignment="Center" Padding="3,2" Margin="0,4"
+                         Text="{Binding ReactionDelayText.Value, UpdateSourceTrigger=PropertyChanged}" />
+            </WrapPanel>
+
+            <WrapPanel Margin="0,0,0,6">
+                <CheckBox Content="[고장] 요청 무시" IsChecked="{Binding FaultIgnoreRequest.Value, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,4,14,4" />
+                <CheckBox Content="[고장] 구동중 정지" IsChecked="{Binding FaultStuckMoving.Value, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,4,14,4" />
+                <Button Content="시퀀스 리셋" Command="{Binding ResetSequenceCommand}" Padding="10,3" Margin="0,4" />
+            </WrapPanel>
+
+            <!-- 현재 상태 -->
+            <TextBlock Text="현재 상태" Style="{StaticResource Hdr}" Margin="0,10,0,6" />
+            <WrapPanel Margin="0,0,0,6">
+                <TextBlock Text="DoorState " Style="{StaticResource Lbl}" />
+                <TextBlock Text="{Binding LiveDoorState.Value}" FontWeight="Bold" Foreground="#B8860B" VerticalAlignment="Center" Margin="0,4,16,4" />
+                <TextBlock Text="시퀀스 " Style="{StaticResource Lbl}" />
+                <TextBlock Text="{Binding SeqState.Value}" FontWeight="Bold" Foreground="#7A3E9D" VerticalAlignment="Center" Margin="0,4" />
+            </WrapPanel>
+
+            <!-- 문 그래픽 : 양쪽 문짝이 벌어지며 열린다 -->
+            <Border BorderBrush="#9E9E9E" BorderThickness="2" CornerRadius="2" Height="86" Width="228"
+                    HorizontalAlignment="Left" Background="#263238" Margin="0,0,0,6">
+                <Grid>
+                    <!-- 통로(열린 공간) -->
+                    <TextBlock Text="AMR 통로" Foreground="#4DD0E1" FontSize="11"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <!-- 좌측 문짝 -->
+                    <Border Width="{Binding DoorLeafWidth.Value}" HorizontalAlignment="Left"
+                            Background="#78909C" BorderBrush="#455A64" BorderThickness="0,0,2,0" />
+                    <!-- 우측 문짝 -->
+                    <Border Width="{Binding DoorLeafWidth.Value}" HorizontalAlignment="Right"
+                            Background="#78909C" BorderBrush="#455A64" BorderThickness="2,0,0,0" />
+                </Grid>
+            </Border>
+
+            <!-- 개폐 진행 -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBlock Text="열림" Style="{StaticResource Lbl}" />
+                <ProgressBar Width="150" Height="12" Minimum="0" Maximum="100"
+                             Value="{Binding OpenPercent.Value, Mode=OneWay}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding OpenPercent.Value, StringFormat={}{0:F0}%}" Margin="8,0,0,0"
+                           FontWeight="Bold" Foreground="#00695C" VerticalAlignment="Center" />
+                <TextBlock Text="  ● 구동중" Foreground="#E65100" FontWeight="Bold" VerticalAlignment="Center"
+                           Visibility="{Binding IsDriving.Value, Converter={StaticResource BoolToVis}}" />
+            </StackPanel>
+
+            <!-- 신호 모니터 -->
+            <TextBlock Text="신호 모니터 (실시간)" Style="{StaticResource Hdr}" Margin="0,10,0,4" />
+            <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="3" Padding="6">
+                <StackPanel>
+                    <Grid Margin="0,0,0,3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="24" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="56" />
+                            <ColumnDefinition Width="48" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="D" FontWeight="Bold" FontSize="11" Foreground="#777" />
+                        <TextBlock Grid.Column="1" Text="Name" FontWeight="Bold" FontSize="11" Foreground="#777" />
+                        <TextBlock Grid.Column="2" Text="Addr" FontWeight="Bold" FontSize="11" Foreground="#777" />
+                        <TextBlock Grid.Column="3" Text="Value" FontWeight="Bold" FontSize="11" Foreground="#777"
+                                   HorizontalAlignment="Right" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding SignalRows.Value}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="56" />
+                                        <ColumnDefinition Width="48" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Dir}" FontSize="11" Foreground="#999" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontFamily="Consolas" FontSize="11" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Address}" FontFamily="Consolas" FontSize="11" Foreground="#999" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Value}" FontFamily="Consolas" FontSize="11"
+                                               FontWeight="Bold" HorizontalAlignment="Right">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#BDBDBD" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsOn}" Value="True">
+                                                        <Setter Property="Foreground" Value="#2E7D32" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- HeartBeat / Write 신호(참고) -->
+            <TextBlock Text="HeartBeat / Write 신호 (MCS → PLC)" Style="{StaticResource Hdr}" Margin="0,10,0,6" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                <TextBlock Text="PlcHeartBeat(송신) " Style="{StaticResource Lbl}" />
+                <TextBlock Text="{Binding PlcHeartBeat.Value}" FontWeight="Bold" Foreground="#0A7" VerticalAlignment="Center" />
+                <TextBlock Text="    McsHeartBeat(수신) " Style="{StaticResource Lbl}" />
+                <TextBlock Text="{Binding McsHeartBeat.Value}" FontWeight="Bold" Foreground="#07A" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{Binding WSignals.Value}" Foreground="#555" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" />
+        </StackPanel>
+    </Border>
+</UserControl>

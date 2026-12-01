@@ -1,0 +1,329 @@
+<UserControl x:Class="HD.Emulator.Mcs.McsView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        
+        FontFamily="Segoe UI" FontSize="13">
+    <UserControl.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="MinWidth" Value="120" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="3,2" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#D0D0D0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style x:Key="Hdr" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 설정 바 -->
+        <Border Grid.Row="0" Style="{StaticResource Card}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="대상(우리 수신) " VerticalAlignment="Center" />
+                <TextBox x:Name="TxtTargetIp" Width="90" Text="localhost" />
+                <TextBlock Text=" : " VerticalAlignment="Center" />
+                <TextBox x:Name="TxtTargetPort" Width="55" Text="8081" />
+                <Border Width="1" Background="#D0D0D0" Margin="12,0" />
+                <TextBlock Text="리슨(리포트 수신) " VerticalAlignment="Center" />
+                <TextBox x:Name="TxtListenIp" Width="90" Text="localhost" />
+                <TextBlock Text=" : " VerticalAlignment="Center" />
+                <TextBox x:Name="TxtListenPort" Width="55" Text="8080" />
+                <Button x:Name="BtnStartServer" Content="리포트 서버 시작" Margin="12,0,6,0" Click="BtnStartServer_Click" />
+                <TextBlock x:Name="TxtStatus" Text="정지" Foreground="#B00" VerticalAlignment="Center" FontWeight="Bold" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="440" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- R 요청 컨트롤 -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,10,0">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="R-01 RequestControlState" Style="{StaticResource Hdr}" />
+                            <StackPanel Orientation="Horizontal">
+                                <ComboBox x:Name="CmbControlState" Width="160" SelectedIndex="1">
+                                    <ComboBoxItem>Online_Local</ComboBoxItem>
+                                    <ComboBoxItem>Online_Remote</ComboBoxItem>
+                                    <ComboBoxItem>Offline</ComboBoxItem>
+                                </ComboBox>
+                                <Button Content="전송" Margin="8,0,0,0" Click="BtnR01_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="R-02 RequestAcsState (운전모드)" Style="{StaticResource Hdr}" />
+                            <StackPanel Orientation="Horizontal">
+                                <ComboBox x:Name="CmbAcsState" Width="160" SelectedIndex="0">
+                                    <ComboBoxItem>Auto</ComboBoxItem>
+                                    <ComboBoxItem>Paused</ComboBoxItem>
+                                    <ComboBoxItem>Pausing</ComboBoxItem>
+                                    <ComboBoxItem>None</ComboBoxItem>
+                                </ComboBox>
+                                <Button Content="전송" Margin="8,0,0,0" Click="BtnR02_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="R-03 / R-04 조회" Style="{StaticResource Hdr}" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="RequestActiveCommands" MinWidth="180" Click="BtnR03_Click" />
+                                <Button Content="RequestActiveAlarms" MinWidth="180" Click="BtnR04_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="R-05 RequestCommand (Mission A/B/C)" Style="{StaticResource Hdr}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="commandId" VerticalAlignment="Center" Margin="0,2" />
+                                <TextBox   Grid.Row="0" Grid.Column="1" x:Name="TxtCmdId" Text="MIS-EMUL-0001" Margin="0,2" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="source" VerticalAlignment="Center" Margin="0,2" />
+                                <TextBox   Grid.Row="1" Grid.Column="1" x:Name="TxtSource" Text="AMR-STN-A-03" Margin="0,2" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="destination" VerticalAlignment="Center" Margin="0,2" />
+                                <TextBox   Grid.Row="2" Grid.Column="1" x:Name="TxtDest" Text="LINE-A-ST3" Margin="0,2" />
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="palletId" VerticalAlignment="Center" Margin="0,2" />
+                                <TextBox   Grid.Row="3" Grid.Column="1" x:Name="TxtPallet" Text="CART-000123" Margin="0,2" />
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="palletType" VerticalAlignment="Center" Margin="0,2" />
+                                <TextBox   Grid.Row="4" Grid.Column="1" x:Name="TxtPalletType" Text="B1" Margin="0,2" />
+                                <TextBlock Grid.Row="5" Grid.Column="0" Text="priority" VerticalAlignment="Center" Margin="0,2" />
+                                <TextBox   Grid.Row="5" Grid.Column="1" x:Name="TxtPriority" Text="5" Margin="0,2" />
+                                <TextBlock Grid.Row="6" Grid.Column="0" Text="vehicleId" VerticalAlignment="Center" Margin="0,2" />
+                                <TextBox   Grid.Row="6" Grid.Column="1" x:Name="TxtVehicleId" Text="" Margin="0,2"
+                                           ToolTip="호기 지정(McsVehicleName, 예: AMR03). 비우면 ACS 자동 배차." />
+                            </Grid>
+                            <Button Content="RequestCommand 전송" HorizontalAlignment="Left" Margin="0,8,0,0" Click="BtnR05_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="오더 재현 (기간 내 MCS 오더 → RequestCommand)" Style="{StaticResource Hdr}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Connector REST" VerticalAlignment="Center" Margin="0,2" />
+                                <TextBox   Grid.Row="0" Grid.Column="1" x:Name="TxtReplayRest" Text="http://localhost:10000" Margin="0,2"
+                                           ToolTip="오더 내역을 읽을 Connector 공용 REST 주소 (/api/table/mcs_order)" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="시작" VerticalAlignment="Center" Margin="0,2" />
+                                <TextBox   Grid.Row="1" Grid.Column="1" x:Name="TxtReplayFrom" Margin="0,2" ToolTip="yyyy-MM-dd HH:mm:ss" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="종료" VerticalAlignment="Center" Margin="0,2" />
+                                <TextBox   Grid.Row="2" Grid.Column="1" x:Name="TxtReplayTo" Margin="0,2" ToolTip="yyyy-MM-dd HH:mm:ss" />
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="시뮬레이션 ID" VerticalAlignment="Center" Margin="0,2" />
+                                <TextBox   Grid.Row="3" Grid.Column="1" x:Name="TxtReplaySimId" Margin="0,2"
+                                           ToolTip="보내는 commandId = 원래ID:시뮬레이션ID (예: MO-20261127-000362__1:SIM01)" />
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="배속" VerticalAlignment="Center" Margin="0,2" />
+                                <ComboBox  Grid.Row="4" Grid.Column="1" x:Name="CmbReplaySpeed" Width="90" HorizontalAlignment="Left" SelectedIndex="0" Margin="0,2">
+                                    <ComboBoxItem>1</ComboBoxItem>
+                                    <ComboBoxItem>2</ComboBoxItem>
+                                    <ComboBoxItem>5</ComboBoxItem>
+                                    <ComboBoxItem>10</ComboBoxItem>
+                                    <ComboBoxItem>60</ComboBoxItem>
+                                </ComboBox>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,4">
+                                <Button x:Name="BtnReplayFetch" Content="조회" MinWidth="80" Click="BtnReplayFetch_Click" />
+                                <Button x:Name="BtnReplayStart" Content="재현 시작" MinWidth="100" IsEnabled="False" Click="BtnReplayStart_Click" />
+                            </StackPanel>
+                            <TextBlock x:Name="TxtReplayStatus" Text="조회 전" TextWrapping="Wrap" Margin="0,0,0,4" />
+                            <DataGrid x:Name="GridReplay" Height="170" AutoGenerateColumns="False" IsReadOnly="True"
+                                      HeadersVisibility="Column" CanUserAddRows="False" FontSize="11">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="등록 시각" Binding="{Binding RegTimeText}" />
+                                    <DataGridTextColumn Header="원래 ID" Binding="{Binding OrigId}" />
+                                    <DataGridTextColumn Header="source" Binding="{Binding Source}" />
+                                    <DataGridTextColumn Header="dest" Binding="{Binding Dest}" />
+                                    <DataGridTextColumn Header="carrier" Binding="{Binding CarrierId}" />
+                                    <DataGridTextColumn Header="결과" Binding="{Binding State}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="원래 등록 시각 간격 ÷ 배속으로 보낸다. 호기는 비워 ACS 자동 배차. 송신 대상은 위 '대상(우리 수신)' 주소."
+                                       TextWrapping="Wrap" Foreground="#666" FontSize="11" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="R-06 RequestCancel" Style="{StaticResource Hdr}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <TextBlock Text="commandId " VerticalAlignment="Center" />
+                                <TextBox x:Name="TxtCancelId" Width="150" Text="MIS-EMUL-0001" />
+                                <TextBlock Text="  reason " VerticalAlignment="Center" />
+                                <TextBox x:Name="TxtReason" Width="110" Text="operator" />
+                            </StackPanel>
+                            <Button Content="RequestCancel 전송" HorizontalAlignment="Left" Click="BtnR06_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="R-07 RequestGetConfig" Style="{StaticResource Hdr}" />
+                            <StackPanel Orientation="Horizontal">
+                                <ComboBox x:Name="CmbConfigName" Width="160" SelectedIndex="0" IsEditable="True">
+                                    <ComboBoxItem>AcsState</ComboBoxItem>
+                                    <ComboBoxItem>ControlState</ComboBoxItem>
+                                    <ComboBoxItem>AcsAlive</ComboBoxItem>
+                                </ComboBox>
+                                <Button Content="전송" Margin="8,0,0,0" Click="BtnR07_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Update 승인 (계획 정지)" Style="{StaticResource Hdr}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <TextBlock Text="reason " VerticalAlignment="Center" />
+                                <TextBox x:Name="TxtUpdateReason" Width="150" Text="MCS 패치" />
+                                <TextBlock Text="  type " VerticalAlignment="Center" />
+                                <ComboBox x:Name="CmbUpdateType" Width="100" SelectedIndex="0" IsEditable="True">
+                                    <ComboBoxItem>PATCH</ComboBoxItem>
+                                    <ComboBoxItem>UPDATE</ComboBoxItem>
+                                    <ComboBoxItem>CONFIG</ComboBoxItem>
+                                </ComboBox>
+                            </StackPanel>
+                            <Button Content="POST /acs/update 전송 (Connector 승인 요청)" HorizontalAlignment="Left" Click="BtnUpdate_Click" />
+                            <CheckBox x:Name="ChkApproveUpdate" IsChecked="True" Margin="0,8,0,0"
+                                      Checked="ChkApproveUpdate_Changed" Unchecked="ChkApproveUpdate_Changed"
+                                      Content="수신 update 를 승인(OK)으로 응답 — 해제하면 거부(ERROR)" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="설비 인터록 (Instrument)" Style="{StaticResource Hdr}" />
+                            <CheckBox x:Name="ChkPermitInstrument" IsChecked="False"
+                                      Checked="ChkPermitInstrument_Changed" Unchecked="ChkPermitInstrument_Changed"
+                                      Content="입·퇴장 허가(Y)로 응답 — 해제하면 불허(N)로 차량 대기" />
+                            <TextBlock Text="Connector 가 정지선 대기 중 약 1초 간격으로 instrument-permission 을 질의한다. 체크를 켜는 순간 다음 질의에서 Y 가 나가 차량이 출발한다."
+                                       TextWrapping="Wrap" Foreground="#666" FontSize="11" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="조회 (Connector → 응답 확인)" Style="{StaticResource Hdr}" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="GET /acs/health" Click="BtnHealth_Click" />
+                                <Button Content="POST /acs/map-ports" Margin="8,0,0,0" Click="BtnMapPorts_Click" />
+                                <Button Content="POST /acs/vehicle-config" Margin="8,0,0,0" Click="BtnVehicleConfig_Click" />
+                            </StackPanel>
+                            <TextBlock Text="health 로 Connector 의 alive · controlState · acsState · status · bootId 를 확인한다."
+                                       TextWrapping="Wrap" Foreground="#666" FontSize="11" Margin="0,4,0,0" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <CheckBox x:Name="ChkHealthPoll" Content="주기 health 조회" IsChecked="True" VerticalAlignment="Center"
+                                          Checked="ChkHealthPoll_Changed" Unchecked="ChkHealthPoll_Changed" />
+                                <TextBlock Text="   간격 " VerticalAlignment="Center" />
+                                <TextBox x:Name="TxtHealthPollSec" Width="40" Text="5" LostFocus="TxtHealthPollSec_LostFocus" />
+                                <TextBlock Text=" 초" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock x:Name="TxtHealthPollStatus" Text="-" TextWrapping="Wrap" FontSize="11" Margin="0,4,0,0" />
+                            <TextBlock Text="실 MCS 처럼 주기적으로 요청해 Connector 의 MCS 연결 판정(12초 동안 요청 없으면 끊김)을 유지한다. 로그는 처음 성공과 성공/실패가 바뀔 때만 남긴다."
+                                       TextWrapping="Wrap" Foreground="#666" FontSize="11" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="에뮬 동작 제어 (테스트 시나리오)" Style="{StaticResource Hdr}" />
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <TextBlock Text="health status " VerticalAlignment="Center" />
+                                <ComboBox x:Name="CmbHealthStatus" Width="150" SelectedIndex="0" SelectionChanged="CmbHealthStatus_Changed">
+                                    <ComboBoxItem>RUNNING</ComboBoxItem>
+                                    <ComboBoxItem>MAINTENANCE</ComboBoxItem>
+                                    <ComboBoxItem>SHUTTING_DOWN</ComboBoxItem>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <TextBlock Text="bootId " VerticalAlignment="Center" />
+                                <TextBox x:Name="TxtBootId" Width="210" IsReadOnly="True" />
+                                <Button Content="재발급" Margin="8,0,0,0" Click="BtnNewBootId_Click" />
+                            </StackPanel>
+                            <TextBlock Text="재발급하면 Connector 가 MCS 재기동으로 인식해 이벤트 재생을 시작한다."
+                                       TextWrapping="Wrap" Foreground="#666" FontSize="11" Margin="0,0,0,8" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="리포트 응답 지연 " VerticalAlignment="Center" />
+                                <TextBox x:Name="TxtReportDelay" Width="70" Text="0" />
+                                <TextBlock Text=" ms" VerticalAlignment="Center" />
+                                <Button Content="적용" Margin="8,0,0,0" Click="BtnApplyDelay_Click" />
+                            </StackPanel>
+                            <TextBlock Text="10000 이상이면 Connector 송신 타임아웃(10초)이 걸리는지 확인할 수 있다. health 에는 적용되지 않는다."
+                                       TextWrapping="Wrap" Foreground="#666" FontSize="11" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 로그 -->
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Text="로그 (SEND / RECV / REPORT)" Style="{StaticResource Hdr}" VerticalAlignment="Center" />
+                        <Button Content="지우기" Margin="12,0,0,0" MinWidth="70" Click="BtnClearLog_Click" />
+                        <Button Content="로그 폴더 열기" Margin="6,0,0,0" MinWidth="100" Click="BtnOpenLogFolder_Click" />
+                        <CheckBox x:Name="ChkHideTelemetry" Content="P-03/P-04 숨기기(UI)" IsChecked="True"
+                                  VerticalAlignment="Center" Margin="12,0,0,0"
+                                  Checked="ChkHideTelemetry_Changed" Unchecked="ChkHideTelemetry_Changed" />
+                    </StackPanel>
+                    <TextBox Grid.Row="1" x:Name="TxtLog" IsReadOnly="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"
+                             Background="#1E1E1E" Foreground="#DDD" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

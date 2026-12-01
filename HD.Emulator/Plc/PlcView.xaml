@@ -1,0 +1,88 @@
+<UserControl x:Class="HD.Emulator.Plc.PlcView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:view="clr-namespace:HD.Emulator.Plc.View"
+             FontFamily="Segoe UI" FontSize="13">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="440" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- PLC 서버 (모든 패널이 같은 서버를 공유 — IP·포트는 서버 정지 중에만 변경) -->
+        <Border Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,10" Padding="10,6"
+                Background="#F3F6F9" BorderBrush="#CFD8DC" BorderThickness="1" CornerRadius="3">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="PLC IP" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBox x:Name="TxtPlcIp" Text="{Binding IpText.Value, UpdateSourceTrigger=PropertyChanged}"
+                             IsEnabled="{Binding PortEditable.Value}"
+                             Width="120" Padding="4,2" VerticalContentAlignment="Center"
+                             ToolTip="IPv4(127.0.0.1 등) = IPv4 로 리슨 / localhost·::1 = IPv6 로 리슨. 커넥터 PlcConfig 의 PLC 주소와 맞춘다." />
+                    <TextBlock Text=" : " VerticalAlignment="Center" />
+                    <TextBox x:Name="TxtPlcPort" Text="{Binding PortText.Value, UpdateSourceTrigger=PropertyChanged}"
+                             IsEnabled="{Binding PortEditable.Value}"
+                             Width="70" Padding="4,2" VerticalContentAlignment="Center" MaxLength="5" />
+                    <Button x:Name="BtnPlcToggle" Content="{Binding ToggleText.Value}" Click="BtnPlcToggle_Click"
+                            MinWidth="110" Padding="10,4" Margin="12,0,0,0" IsEnabled="{Binding PortValid.Value}" />
+                    <TextBlock Text="   상태 " VerticalAlignment="Center" Foreground="#555" />
+                    <TextBlock x:Name="TxtPlcStatus" Text="{Binding ServerStatus.Value}" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock Text="   접속 커넥터 " VerticalAlignment="Center" Foreground="#555" />
+                    <TextBlock x:Name="TxtPlcOnline" Text="{Binding OnlineCount.Value}" FontWeight="Bold" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="{Binding PortMessage.Value}" Margin="0,4,0,0" FontSize="11">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#666" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding PortValid.Value}" Value="False">
+                                    <Setter Property="Foreground" Value="#C62828" />
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <!-- 문 목록 + Conveyor 포트 목록 (같은 PLC 서버 공유) -->
+        <ScrollViewer Grid.Row="1" Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,10,0">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding Doors}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <view:DoorPanel />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Conveyors}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <view:ConveyorPanel />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 로그 -->
+        <Grid Grid.Row="1" Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBlock Text="로그 (SERVER / SET / ERROR)" FontWeight="Bold" VerticalAlignment="Center" />
+                <Button Content="지우기" Margin="12,0,0,0" MinWidth="70" Padding="8,3" Click="BtnClearLog_Click" />
+            </StackPanel>
+            <TextBox Grid.Row="1" x:Name="TxtLog" IsReadOnly="True" TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"
+                     Background="#1E1E1E" Foreground="#DDD" />
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../LGACS/LGACS.Core/LGACS.Common/LGACS.Common.csproj" />
+  <Project Path="../LGACS/LGACS.Core/LGACS.Plc/LGACS.Plc.csproj" />
+  <Project Path="../LGACS/LGACS.Core/LGACS.RestAPI.Core/LGACS.RestAPI.Core.csproj" />
+  <Project Path="HD.Emulator/HD.Emulator.csproj" />
+</Solution>

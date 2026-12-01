@@ -1,0 +1,81 @@
+<UserControl x:Class="HD.Emulator.Interlock.InterlockView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI" FontSize="13">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="560" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 서버 설정 -->
+        <Border Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,10" Padding="10,6"
+                Background="#F3F6F9" BorderBrush="#CFD8DC" BorderThickness="1" CornerRadius="3">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Interlock 포트" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBox x:Name="TxtPort" Width="70" Text="8580" Padding="4,2" VerticalContentAlignment="Center" />
+                    <Button x:Name="BtnToggle" Content="서버 시작" MinWidth="110" Padding="10,4" Margin="12,0,0,0" Click="BtnToggle_Click" />
+                    <TextBlock Text="   상태 " VerticalAlignment="Center" Foreground="#555" />
+                    <TextBlock x:Name="TxtStatus" Text="정지" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock Text="   요청 수 " VerticalAlignment="Center" Foreground="#555" />
+                    <TextBlock x:Name="TxtCount" Text="0" FontWeight="Bold" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <TextBlock Text="기본 구역" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBox x:Name="TxtKnownZones" Width="420" Padding="4,2" VerticalContentAlignment="Center"
+                             LostFocus="TxtKnownZones_LostFocus"
+                             ToolTip="GetAllDrivingAllow 에 항상 싣는 구역 (쉼표 구분). 점유 중인 구역은 여기 없어도 실린다." />
+                </StackPanel>
+                <TextBlock Text="SmartACS TrafficControlNodeHandlerConfig 의 Interlocks/Endpoint(frameACS) 가 1초마다 호출한다. IPv4·IPv6 모두 수신. D:\MCS Developer interlock-middleware.js 와 같은 경로·동작."
+                           TextWrapping="Wrap" Foreground="#666" FontSize="11" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- 구역 상태 -->
+        <Grid Grid.Row="1" Grid.Column="0" Margin="0,0,10,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="구역 상태 (점유 차량 · 가용 여부)" FontWeight="Bold" Margin="0,0,0,6" />
+            <DataGrid Grid.Row="1" x:Name="GridZones" AutoGenerateColumns="False" IsReadOnly="True"
+                      HeadersVisibility="Column" CanUserAddRows="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="구역" Binding="{Binding zone_id}" Width="140" />
+                    <DataGridTextColumn Header="점유 차량" Binding="{Binding vehicle_id}" Width="80" />
+                    <DataGridTextColumn Header="가용" Binding="{Binding available}" Width="55" />
+                    <DataGridTextColumn Header="req__id" Binding="{Binding req_id}" Width="110" />
+                    <DataGridTextColumn Header="acs" Binding="{Binding acs_name}" Width="70" />
+                    <DataGridTemplateColumn Header="" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="해제" Padding="8,1" Margin="2" Click="BtnRelease_Click" Tag="{Binding zone_id}"
+                                        ToolTip="점유 차량을 지워 구역을 비운다 (반납 보고 없이 차량이 사라졌을 때)" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+        <!-- 로그 -->
+        <Grid Grid.Row="1" Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBlock Text="로그 (ReqDrivingAllow 보고·상태 변화 — 1초 상태 조회는 생략)" FontWeight="Bold" VerticalAlignment="Center" />
+                <Button Content="지우기" Margin="12,0,0,0" MinWidth="70" Padding="8,3" Click="BtnClearLog_Click" />
+            </StackPanel>
+            <TextBox Grid.Row="1" x:Name="TxtLog" IsReadOnly="True" TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"
+                     Background="#1E1E1E" Foreground="#DDD" />
+        </Grid>
+    </Grid>
+</UserControl>
